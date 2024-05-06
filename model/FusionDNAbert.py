@@ -34,7 +34,7 @@ class FusionBERT(nn.Module):
         index2char = {0: 'A', 1: 'C', 2: 'G', 3: 'T'}
         seq_list = []
         for i in index:
-            seq = ''.join([index2char[j.iem()] for j in i])
+            seq = ''.join([index2char[j.item()] for j in i])
             seq_list.append(seq)
         return seq_list
 
