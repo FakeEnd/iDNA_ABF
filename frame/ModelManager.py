@@ -277,6 +277,25 @@ class ModelManager():
                                                        'MCC', best_mcc)
         return best_valid_performance
 
+    def seq2index(self, seq_array):
+        # seq_array: ['ACTG', 'AACG']
+        seq_len = len(seq_array)
+        self.config.max_len = max([len(seq) for seq in seq_array])
+        seq_index = torch.zeros(seq_len, self.config.max_len, dtype=torch.long)
+        for i in range(seq_len):
+            for j in range(len(seq_array[i])):
+                if seq_array[i][j] == 'A':
+                    seq_index[i][j] = 0
+                elif seq_array[i][j] == 'C':
+                    seq_index[i][j] = 1
+                elif seq_array[i][j] == 'G':
+                    seq_index[i][j] = 2
+                elif seq_array[i][j] == 'T':
+                    seq_index[i][j] = 3
+                else:
+                    seq_index[i][j] = 4
+        return seq_index
+
     def __SL_train(self, train_dataloader, test_dataloader):
         step = 0
         best_mcc = 0
@@ -296,14 +315,16 @@ class ModelManager():
             for batch in train_dataloader:
                 data, label = batch
                 # print(label)
-                logits, _ = self.model(data)
+                data_tensor = self.seq2index(data)
+                logits, _ = self.model(data_tensor.cuda())
                 train_loss = self.__get_loss(logits, label)
                 self.optimizer.zero_grad()
                 train_loss.backward()
                 if self.config.adversarial == True and self.config.model == 'FusionDNAbert':
                     FGMModel.attack()  # embedding被修改了
                     # self.optimizer.zero_grad()  # 如果不想累加梯度，就把这里的注释取消
-                    logitsattack, _ = self.model(data)
+                    # logitsattack, _ = self.model(data)
+                    logitsattack, _ = self.model(data_tensor.cuda())
                     attack_train_loss = self.__get_loss(logitsattack, label)
                     attack_train_loss.backward()
 
@@ -374,7 +395,9 @@ class ModelManager():
         with torch.no_grad():
             for batch in dataloader:
                 data, label = batch
-                logits, representation = self.model(data)
+                data_tensor = self.seq2index(data)
+                # logits, _ = self.model(data_tensor.cuda())
+                logits, representation = self.model(data_tensor.cuda())
                 avg_test_loss += self.__get_loss(logits, label)
 
                 repres_list.extend(representation.cpu().detach().numpy())

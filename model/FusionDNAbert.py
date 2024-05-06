@@ -30,7 +30,16 @@ class FusionBERT(nn.Module):
             nn.Linear(20, 2)
         )
 
-    def forward(self, seqs):
+    def index2seq(self, index):
+        index2char = {0: 'A', 1: 'C', 2: 'G', 3: 'T'}
+        seq_list = []
+        for i in index:
+            seq = ''.join([index2char[j.iem()] for j in i])
+            seq_list.append(seq)
+        return seq_list
+
+    def forward(self, index):
+        seqs = self.index2seq(index)
         # print(seqs)
         representationX = self.bertone(seqs)
         representationY = self.berttwo(seqs)

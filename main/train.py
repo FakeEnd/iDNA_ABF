@@ -11,7 +11,7 @@ from frame import Learner
 
 
 def SL_train(config):
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(config.device)
+    os.environ["CUDA_VISIBLE_DEVICES"] = "0, 1, 2, 3"
     roc_datas, prc_datas = [], []
 
     # ToDo 两种的kmers的更改

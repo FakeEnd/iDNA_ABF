@@ -22,8 +22,8 @@ def get_config():
     parse.add_argument('-kmer', type=int, default=5)
 
     # TODO  change adversarial training
-    parse.add_argument('-adversarial', type=bool, default=True)
-    # parse.add_argument('-adversarial', type=bool, default=False)
+    # parse.add_argument('-adversarial', type=bool, default=True)
+    parse.add_argument('-adversarial', type=bool, default=False)
 
     # save path
     parse.add_argument('-train-name', type=str, help='-train-name')
