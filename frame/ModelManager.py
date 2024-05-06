@@ -32,6 +32,7 @@ class ModelManager():
         if self.mode == 'train-test':
             if self.config.model == 'FusionDNAbert':
                 self.model = FusionDNAbert.FusionBERT(self.config)
+                self.model = torch.nn.DataParallel(self.model)
             elif self.config.model == 'ClassificationDNAbert':
                 self.model = ClassificationDNAbert.ClassificationBERT(self.config)
             else:
